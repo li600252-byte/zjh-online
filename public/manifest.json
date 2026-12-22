@@ -1,0 +1,18 @@
+{
+  "name": "皇家炸金花 · 联网版",
+  "short_name": "炸金花",
+  "description": "手机端联网炸金花扑克对战游戏，支持好友房、扫码联机与 AI 陪玩",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070d14",
+  "theme_color": "#092b21",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

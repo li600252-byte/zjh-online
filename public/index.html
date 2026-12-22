@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#072219" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="皇家炸金花" />
+  <title>皇家炸金花 · 手机联网版</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ==================== LOBBY VIEW ==================== -->
+    <section id="view-lobby" class="view view-lobby active">
+      <header class="lobby-header">
+        <div class="brand">
+          <div class="brand-logo">🃏</div>
+          <div>
+            <h1 class="brand-title">皇家炸金花</h1>
+            <div class="brand-sub">手机端实时联网对战</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div id="conn-badge" class="conn-badge connecting">
+            <span class="conn-dot"></span>
+            <span id="conn-text">连接中</span>
+          </div>
+          <button id="btn-lobby-sound" class="icon-btn" title="音效开关" aria-label="音效开关">🔊</button>
+          <button id="btn-lobby-rules" class="icon-btn" title="玩法规则" aria-label="玩法规则">📖</button>
+        </div>
+      </header>
+
+      <main class="lobby-scroll">
+        <!-- Player Profile -->
+        <div class="card-panel profile-panel">
+          <button id="btn-pick-avatar" class="avatar-picker-btn" title="更换头像">
+            <span id="profile-avatar">😎</span>
+            <span class="avatar-edit-dot">✎</span>
+          </button>
+          <div class="profile-fields">
+            <label class="field-label" for="input-nickname">我的昵称</label>
+            <div class="nickname-row">
+              <input id="input-nickname" type="text" maxlength="14" placeholder="输入昵称" autocomplete="off" />
+              <button id="btn-save-profile" class="btn-chip-sm">保存</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Actions -->
+        <div class="hero-actions">
+          <button id="btn-open-create" class="hero-btn hero-gold">
+            <span class="hero-icon">👑</span>
+            <span class="hero-text">
+              <strong>创建房间</strong>
+              <small>自定义规则 · 邀请好友</small>
+            </span>
+          </button>
+          <button id="btn-quick-solo" class="hero-btn hero-emerald">
+            <span class="hero-icon">🤖</span>
+            <span class="hero-text">
+              <strong>快速开桌</strong>
+              <small>带 2 名 AI 立刻开玩</small>
+            </span>
+          </button>
+        </div>
+
+        <!-- Join by Room ID -->
+        <div class="card-panel join-panel">
+          <div class="panel-title-row">
+            <span class="panel-title">🔑 房号加入</span>
+            <span class="panel-hint">输入 6 位数字房号</span>
+          </div>
+          <div class="join-input-row">
+            <input id="input-room-id" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="例如：482916" autocomplete="off" />
+            <button id="btn-join-room" class="btn-primary">进入房间</button>
+          </div>
+        </div>
+
+        <!-- LAN Quick Connect Card (Shown when server detects LAN IP) -->
+        <div id="lan-card" class="card-panel lan-panel hidden">
+          <div class="lan-top">
+            <div>
+              <div class="panel-title">📱 同 Wi-Fi 手机联机</div>
+              <div id="lan-url-text" class="lan-url">http://192.168.x.x:3000</div>
+            </div>
+            <button id="btn-lan-qr" class="btn-outline-gold">扫码加入</button>
+          </div>
+        </div>
+
+        <!-- Public Room List -->
+        <div class="card-panel hall-panel">
+          <div class="panel-title-row">
+            <span class="panel-title">🏛️ 公开大厅</span>
+            <button id="btn-refresh-rooms" class="btn-link">刷新列表</button>
+          </div>
+          <div id="lobby-room-list" class="room-list">
+            <div class="empty-state">暂无公开房间，点击上方「创建房间」或「快速开桌」吧！</div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== GAME ROOM VIEW ==================== -->
+    <section id="view-room" class="view view-room">
+      <!-- Top HUD -->
+      <header class="room-hud">
+        <div class="hud-left">
+          <button id="btn-leave-room" class="hud-btn" title="离开房间">←</button>
+          <button id="btn-room-invite-pill" class="room-code-pill" title="点击复制或扫码邀请">
+            <span class="pill-label">房号</span>
+            <strong id="hud-room-id">------</strong>
+          </button>
+        </div>
+        <div class="hud-right">
+          <button id="btn-room-invite" class="hud-btn hud-btn-gold" title="邀请好友/二维码">📤</button>
+          <button id="btn-room-settings" class="hud-btn hidden" title="修改规则">⚙️</button>
+          <button id="btn-room-history" class="hud-btn" title="战绩统计">🏆</button>
+          <button id="btn-room-rules" class="hud-btn" title="牌型规则">📖</button>
+          <button id="btn-room-sound" class="hud-btn" title="音效开关">🔊</button>
+        </div>
+      </header>
+
+      <!-- Felt Poker Table -->
+      <main id="poker-stage" class="poker-stage">
+        <div class="felt-table">
+          <div class="felt-inner-ring"></div>
+
+          <!-- Center Pot & Info -->
+          <div id="table-center" class="table-center">
+            <div id="table-rule-tags" class="table-rule-tags">底注 10 · 封顶 100</div>
+            <div id="pot-box" class="pot-box">
+              <span class="pot-chip-icon">🪙</span>
+              <span class="pot-label">底池</span>
+              <strong id="pot-amount" class="pot-amount">0</strong>
+            </div>
+            <div id="round-info" class="round-info">等待开局</div>
+          </div>
+
+          <!-- Opponent Seats Container -->
+          <div id="opponents-layer" class="opponents-layer"></div>
+
+          <!-- Flying Chips Animation Layer -->
+          <div id="fx-layer" class="fx-layer"></div>
+
+          <!-- Self Seat Area -->
+          <div id="self-area" class="self-area"></div>
+        </div>
+
+        <!-- Winner Banner Overlay -->
+        <div id="winner-banner" class="winner-banner hidden"></div>
+
+        <!-- Compare Mode Selection Hint -->
+        <div id="compare-hint-bar" class="compare-hint-bar hidden">
+          <span>⚔️ 点击上方发光的对手头像发起比牌</span>
+          <button id="btn-cancel-compare" class="btn-chip-sm">取消</button>
+        </div>
+
+        <!-- Floating Chat Toggle -->
+        <button id="btn-toggle-chat" class="chat-fab" title="快捷聊天/表情" aria-label="快捷聊天">💬</button>
+
+        <!-- Chat & Emoji Popover -->
+        <div id="chat-popover" class="chat-popover hidden">
+          <div class="chat-pop-header">
+            <span>快捷互动</span>
+            <button id="btn-close-chat" class="close-x-sm">✕</button>
+          </div>
+          <div id="chat-emoji-grid" class="chat-emoji-grid"></div>
+          <div id="chat-phrase-list" class="chat-phrase-list"></div>
+          <form id="chat-custom-form" class="chat-custom-form">
+            <input id="input-chat-text" type="text" maxlength="50" placeholder="发一句话..." autocomplete="off" />
+            <button type="submit" class="btn-chip-sm">发送</button>
+          </form>
+        </div>
+      </main>
+
+      <!-- Bottom Control Dock -->
+      <footer id="control-dock" class="control-dock">
+        <!-- Waiting / Showdown Bar -->
+        <div id="dock-waiting" class="dock-bar dock-waiting"></div>
+
+        <!-- Playing Action Bar -->
+        <div id="dock-playing" class="dock-playing hidden">
+          <div id="raise-drawer" class="raise-drawer hidden"></div>
+          <div id="action-row" class="action-row"></div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== PK COMPARE OVERLAY ==================== -->
+    <div id="pk-overlay" class="pk-overlay hidden">
+      <div class="pk-stage">
+        <div id="pk-left" class="pk-fighter pk-left"></div>
+        <div class="pk-vs-core">
+          <div class="pk-bolt">⚡</div>
+          <div class="pk-vs-text">VS</div>
+        </div>
+        <div id="pk-right" class="pk-fighter pk-right"></div>
+      </div>
+      <div id="pk-subtitle" class="pk-subtitle"></div>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+    <!-- Avatar Picker Modal -->
+    <div id="modal-avatar" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3>选择头像</h3>
+          <button class="modal-close" data-close-modal="modal-avatar">✕</button>
+        </div>
+        <div id="avatar-grid" class="avatar-grid"></div>
+      </div>
+    </div>
+
+    <!-- Create / Edit Room Modal -->
+    <div id="modal-room-config" class="modal-backdrop hidden">
+      <div class="modal-sheet modal-sheet-tall">
+        <div class="modal-header">
+          <h3 id="config-modal-title">创建炸金花房间</h3>
+          <button class="modal-close" data-close-modal="modal-room-config">✕</button>
+        </div>
+        <form id="form-room-config" class="modal-body config-form">
+          <div class="form-group">
+            <label for="cfg-name">房间名称</label>
+            <input id="cfg-name" type="text" maxlength="18" value="经典炸金花房" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="cfg-max-players">人数上限</label>
+              <select id="cfg-max-players">
+                <option value="2">2 人桌</option>
+                <option value="3">3 人桌</option>
+                <option value="4">4 人桌</option>
+                <option value="5">5 人桌</option>
+                <option value="6" selected>6 人桌（推荐）</option>
+              </select>
+            </div>
+            <div class="form-group" id="cfg-bots-wrap">
+              <label for="cfg-initial-bots">开局 AI 机器人</label>
+              <select id="cfg-initial-bots">
+                <option value="0">0 个（纯好友）</option>
+                <option value="1">1 个机器人</option>
+                <option value="2" selected>2 个机器人</option>
+                <option value="3">3 个机器人</option>
+                <option value="4">4 个机器人</option>
+                <option value="5">5 个机器人</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="cfg-initial-chips">初始筹码</label>
+              <select id="cfg-initial-chips">
+                <option value="500">500</option>
+                <option value="1000" selected>1000（标准）</option>
+                <option value="2000">2000</option>
+                <option value="5000">5000</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cfg-ante">底注</label>
+              <select id="cfg-ante">
+                <option value="1">1</option>
+                <option value="5">5</option>
+                <option value="10" selected>10（标准）</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="cfg-cap-mult">闷注单注封顶</label>
+              <select id="cfg-cap-mult">
+                <option value="5">底注 × 5</option>
+                <option value="10" selected>底注 × 10（标准）</option>
+                <option value="20">底注 × 20</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cfg-max-rounds">最大轮数封顶</label>
+              <select id="cfg-max-rounds">
+                <option value="8">8 轮（快节奏）</option>
+                <option value="12">12 轮</option>
+                <option value="15" selected>15 轮（标准）</option>
+                <option value="20">20 轮</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="cfg-min-compare">允许比牌轮次</label>
+              <select id="cfg-min-compare">
+                <option value="0">第 1 轮即可比牌</option>
+                <option value="1" selected>第 2 轮起可比牌（经典）</option>
+                <option value="2">第 3 轮起可比牌</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cfg-turn-sec">思考限时</label>
+              <select id="cfg-turn-sec">
+                <option value="15">15 秒</option>
+                <option value="25" selected>25 秒（标准）</option>
+                <option value="40">40 秒</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="switch-list">
+            <label class="switch-row">
+              <span>
+                <strong>235 吃豹子</strong>
+                <small>不同花色 2-3-5 遇豹子时反杀获胜</small>
+              </span>
+              <input id="cfg-235" type="checkbox" checked />
+            </label>
+            <label class="switch-row">
+              <span>
+                <strong>公开显示在大厅</strong>
+                <small>关闭则变为私密好友房，仅凭房号/链接加入</small>
+              </span>
+              <input id="cfg-public" type="checkbox" checked />
+            </label>
+          </div>
+
+          <button id="btn-submit-config" type="submit" class="btn-gold-lg">确认创建房间</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Invite / QR Code Modal -->
+    <div id="modal-invite" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 id="invite-modal-title">邀请好友入桌</h3>
+          <button class="modal-close" data-close-modal="modal-invite">✕</button>
+        </div>
+        <div class="modal-body invite-body">
+          <div id="invite-room-code-box" class="invite-code-box">
+            <span class="invite-code-label">6 位房间号</span>
+            <strong id="invite-room-code" class="invite-code-val">------</strong>
+          </div>
+          <div class="qr-frame">
+            <canvas id="invite-qr-canvas" width="210" height="210"></canvas>
+          </div>
+          <div id="invite-url-display" class="invite-url-box"></div>
+          <div id="invite-lan-note" class="invite-lan-note hidden"></div>
+          <div class="invite-btn-row">
+            <button id="btn-copy-link" class="btn-primary">📋 复制邀请链接</button>
+            <button id="btn-copy-code" class="btn-outline-gold">复制房号</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rules & Hand Rankings Modal -->
+    <div id="modal-rules" class="modal-backdrop hidden">
+      <div class="modal-sheet modal-sheet-tall">
+        <div class="modal-header">
+          <h3>🃏 炸金花牌型与规则</h3>
+          <button class="modal-close" data-close-modal="modal-rules">✕</button>
+        </div>
+        <div class="modal-body rules-body">
+          <div class="rules-section-title">牌型大小（从大到小）</div>
+          <div id="rules-hand-list" class="rules-hand-list"></div>
+
+          <div class="rules-section-title">核心玩法说明</div>
+          <ul class="rules-ul">
+            <li><strong>闷牌与看牌：</strong>未看牌下注为单倍底注（闷注）；点击「看牌」后，跟注、加注与比牌均需支付 <strong>2 倍</strong> 当前注额。</li>
+            <li><strong>比牌规则：</strong>达到设定轮次后可花费当前跟注额向任意活跃对手发起比牌。双方牌点完全相同时，<strong>主动比牌方判负</strong>。</li>
+            <li><strong>特殊 235：</strong>开启「235 吃豹子」时，不同花色的 2、3、5 遇到豹子可绝杀获胜；遇到其他牌型则为最小散牌。</li>
+            <li><strong>顺子大小：</strong>Q-K-A 最大，A-2-3 为最小顺子。</li>
+            <li><strong>孤注一掷：</strong>当筹码不足以跟注时，可选择孤注一掷，押上全部剩余筹码依次与其余玩家比牌。</li>
+            <li><strong>满轮开牌：</strong>达到房间最大轮数后，剩余玩家自动全员亮牌结算（完全同牌平分底池）。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- History & Scoreboard Modal -->
+    <div id="modal-history" class="modal-backdrop hidden">
+      <div class="modal-sheet modal-sheet-tall">
+        <div class="modal-header">
+          <h3>🏆 牌桌战绩与流水</h3>
+          <button class="modal-close" data-close-modal="modal-history">✕</button>
+        </div>
+        <div class="modal-body history-body">
+          <div class="rules-section-title">本桌筹码排行</div>
+          <div id="scoreboard-list" class="scoreboard-list"></div>
+          <div class="rules-section-title">最近牌局记录</div>
+          <div id="hand-history-list" class="hand-history-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global Toast Stack -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script src="/js/qrcode.js"></script>
+  <script src="/js/audio.js"></script>
+  <script src="/js/cards.js"></script>
+  <script src="/js/network.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

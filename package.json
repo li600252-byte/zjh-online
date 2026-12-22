@@ -1,0 +1,22 @@
+{
+  "name": "zjh-online",
+  "version": "1.0.0",
+  "description": "炸金花手机端联网游戏（H5/PWA + 零依赖 Node.js WebSocket 服务端）",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node tests/game.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "zha-jin-hua",
+    "炸金花",
+    "poker",
+    "websocket",
+    "mobile",
+    "h5"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: zjh-online
+    runtime: node
+    plan: free
+    buildCommand: npm test
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
