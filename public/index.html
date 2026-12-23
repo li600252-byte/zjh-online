@@ -15,6 +15,14 @@
 </head>
 <body>
   <div id="app" class="app-shell">
+    <!-- Ambient Lobby Background Suits -->
+    <div class="ambient-suits" aria-hidden="true">
+      <span class="amb-suit s1">♠</span>
+      <span class="amb-suit s2">♥</span>
+      <span class="amb-suit s3">♣</span>
+      <span class="amb-suit s4">♦</span>
+    </div>
+
     <!-- ==================== LOBBY VIEW ==================== -->
     <section id="view-lobby" class="view view-lobby active">
       <header class="lobby-header">
@@ -22,7 +30,7 @@
           <div class="brand-logo">🃏</div>
           <div>
             <h1 class="brand-title">皇家炸金花</h1>
-            <div class="brand-sub">手机端实时联网对战</div>
+            <div class="brand-sub">手机端实时联网对战 · 手搓看牌</div>
           </div>
         </div>
         <div class="header-actions">
@@ -81,7 +89,7 @@
           </div>
         </div>
 
-        <!-- LAN Quick Connect Card (Shown when server detects LAN IP) -->
+        <!-- LAN Quick Connect Card -->
         <div id="lan-card" class="card-panel lan-panel hidden">
           <div class="lan-top">
             <div>
@@ -127,14 +135,25 @@
 
       <!-- Felt Poker Table -->
       <main id="poker-stage" class="poker-stage">
-        <div class="felt-table">
+        <div id="felt-table" class="felt-table">
           <div class="felt-inner-ring"></div>
+          <div class="felt-emblem" aria-hidden="true">
+            <div class="emblem-suits">♠ ♥ ♣ ♦</div>
+            <div class="emblem-text">ROYAL GOLDEN FLOWER</div>
+          </div>
+
+          <!-- Dealing Card Deck Stack -->
+          <div id="dealer-deck" class="dealer-deck hidden" aria-hidden="true">
+            <div class="deck-card d3"></div>
+            <div class="deck-card d2"></div>
+            <div class="deck-card d1"></div>
+          </div>
 
           <!-- Center Pot & Info -->
           <div id="table-center" class="table-center">
             <div id="table-rule-tags" class="table-rule-tags">底注 10 · 封顶 100</div>
             <div id="pot-box" class="pot-box">
-              <span class="pot-chip-icon">🪙</span>
+              <div id="pot-chip-stack" class="pot-chip-stack" aria-hidden="true"></div>
               <span class="pot-label">底池</span>
               <strong id="pot-amount" class="pot-amount">0</strong>
             </div>
@@ -144,12 +163,15 @@
           <!-- Opponent Seats Container -->
           <div id="opponents-layer" class="opponents-layer"></div>
 
-          <!-- Flying Chips Animation Layer -->
+          <!-- Flying Cards, Chips & Particle FX Layer -->
           <div id="fx-layer" class="fx-layer"></div>
 
           <!-- Self Seat Area -->
           <div id="self-area" class="self-area"></div>
         </div>
+
+        <!-- Dramatic Table Action Banner (All-In / Big Hand) -->
+        <div id="action-flash-banner" class="action-flash-banner hidden"></div>
 
         <!-- Winner Banner Overlay -->
         <div id="winner-banner" class="winner-banner hidden"></div>
@@ -191,11 +213,54 @@
       </footer>
     </section>
 
-    <!-- ==================== PK COMPARE OVERLAY ==================== -->
+    <!-- ==================== INTERACTIVE CARD SQUEEZE (搓牌) OVERLAY ==================== -->
+    <div id="squeeze-overlay" class="squeeze-overlay hidden">
+      <div class="squeeze-top-bar">
+        <div class="squeeze-progress">
+          <span id="squeeze-step-label">搓第 1 / 3 张</span>
+          <div id="squeeze-dots" class="squeeze-dots">
+            <span class="sq-dot active"></span>
+            <span class="sq-dot"></span>
+            <span class="sq-dot"></span>
+          </div>
+        </div>
+        <div class="squeeze-top-right">
+          <span id="squeeze-turn-timer" class="turn-timer-pill hidden">--s</span>
+          <button id="btn-squeeze-reveal-all" class="btn-outline-gold btn-sq-skip">全部亮开</button>
+        </div>
+      </div>
+
+      <!-- Mini tray of already squeezed cards -->
+      <div id="squeeze-tray" class="squeeze-tray"></div>
+
+      <!-- Large Interactive Draggable Card -->
+      <div class="squeeze-stage">
+        <div id="squeeze-card-box" class="squeeze-card-box">
+          <div id="squeeze-face-slot" class="squeeze-face-slot"></div>
+          <div id="squeeze-cover" class="squeeze-cover">
+            <div class="squeeze-cover-inner">
+              <div class="squeeze-cover-emblem">♠ ♥<br/>♣ ♦</div>
+              <div class="squeeze-drag-hint">
+                <span class="drag-arrow">👆</span>
+                <span>按住滑动搓牌 · 点击快翻</span>
+              </div>
+            </div>
+            <div class="squeeze-peel-gloss"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="squeeze-result-badge" class="squeeze-result-badge hidden"></div>
+    </div>
+
+    <!-- ==================== CINEMATIC PK COMPARE OVERLAY ==================== -->
     <div id="pk-overlay" class="pk-overlay hidden">
+      <div class="pk-beams" aria-hidden="true"></div>
+      <div class="pk-banner-top" id="pk-banner-top">⚔️ 狭路相逢 · 比牌对决</div>
       <div class="pk-stage">
         <div id="pk-left" class="pk-fighter pk-left"></div>
         <div class="pk-vs-core">
+          <div class="pk-lightning-ring"></div>
           <div class="pk-bolt">⚡</div>
           <div class="pk-vs-text">VS</div>
         </div>
@@ -374,12 +439,12 @@
 
           <div class="rules-section-title">核心玩法说明</div>
           <ul class="rules-ul">
-            <li><strong>闷牌与看牌：</strong>未看牌下注为单倍底注（闷注）；点击「看牌」后，跟注、加注与比牌均需支付 <strong>2 倍</strong> 当前注额。</li>
+            <li><strong>手搓看牌：</strong>点击手牌或「搓牌」按钮，可滑动牌背<strong>一张一张搓开</strong>，也支持一键「全部亮开」。</li>
+            <li><strong>闷牌与看牌：</strong>未看牌下注为单倍底注（闷注）；看牌后，跟注、加注与比牌均需支付 <strong>2 倍</strong> 当前注额。</li>
             <li><strong>比牌规则：</strong>达到设定轮次后可花费当前跟注额向任意活跃对手发起比牌。双方牌点完全相同时，<strong>主动比牌方判负</strong>。</li>
             <li><strong>特殊 235：</strong>开启「235 吃豹子」时，不同花色的 2、3、5 遇到豹子可绝杀获胜；遇到其他牌型则为最小散牌。</li>
             <li><strong>顺子大小：</strong>Q-K-A 最大，A-2-3 为最小顺子。</li>
             <li><strong>孤注一掷：</strong>当筹码不足以跟注时，可选择孤注一掷，押上全部剩余筹码依次与其余玩家比牌。</li>
-            <li><strong>满轮开牌：</strong>达到房间最大轮数后，剩余玩家自动全员亮牌结算（完全同牌平分底池）。</li>
           </ul>
         </div>
       </div>

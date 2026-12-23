@@ -1,5 +1,7 @@
 /**
  * Playing Card HTML rendering utilities for Zha Jin Hua.
+ * Supports mini table cards, large player hand fans, partial deal counts,
+ * and oversized dual-corner cards for interactive 搓牌 (card squeezing).
  */
 (function (global) {
   'use strict';
@@ -53,17 +55,64 @@
   function renderHandHTML(cards, options = {}) {
     const isDim = options.dim ? 'cards-dim' : '';
     const isReveal = options.animateFlip ? 'card-flip-in' : '';
-    const list = Array.isArray(cards) && cards.length === 3 ? cards : [null, null, null];
+    const isDealPop = options.dealPop ? 'card-deal-land' : '';
+    const fullList = Array.isArray(cards) && cards.length === 3 ? cards : [null, null, null];
+    const count =
+      typeof options.visibleCount === 'number'
+        ? Math.max(0, Math.min(3, options.visibleCount))
+        : 3;
+
+    if (count === 0) {
+      return `<div class="card-fan ${options.mini ? 'card-fan-mini' : 'card-fan-lg'}"></div>`;
+    }
+
+    const list = fullList.slice(0, count);
     return `
       <div class="card-fan ${options.mini ? 'card-fan-mini' : 'card-fan-lg'} ${isDim}">
         ${list
           .map((c, idx) =>
             renderCardHTML(c, {
               mini: options.mini,
-              extraClass: `fan-idx-${idx} ${c ? isReveal : ''}`,
+              extraClass: `fan-idx-${idx} ${c ? isReveal : ''} ${isDealPop}`,
             })
           )
           .join('')}
+      </div>
+    `;
+  }
+
+  /**
+   * Oversized card face with BOTH top-left and bottom-right corner indices
+   * so squeezing/peeling from any direction reveals rank & suit first!
+   */
+  function renderSqueezeCardFaceHTML(card) {
+    const meta = SUIT_META[card.suit] || SUIT_META.S;
+    const rank = RANK_TEXT[card.rank] || String(card.rank);
+    const isCourt = card.rank >= 11;
+    const courtIcon =
+      card.rank === 14
+        ? meta.symbol
+        : card.rank === 13
+          ? '♔'
+          : card.rank === 12
+            ? '♕'
+            : card.rank === 11
+              ? '♘'
+              : meta.symbol;
+    return `
+      <div class="squeeze-face-card card-${meta.color} ${isCourt ? 'is-court' : ''}">
+        <div class="sq-corner sq-corner-tl">
+          <span class="sq-rank">${rank}</span>
+          <span class="sq-suit">${meta.symbol}</span>
+        </div>
+        <div class="sq-center-frame">
+          <div class="sq-center-art">${courtIcon}</div>
+          <div class="sq-center-sub">${meta.symbol}</div>
+        </div>
+        <div class="sq-corner sq-corner-br">
+          <span class="sq-rank">${rank}</span>
+          <span class="sq-suit">${meta.symbol}</span>
+        </div>
       </div>
     `;
   }
@@ -73,5 +122,6 @@
     RANK_TEXT,
     renderCardHTML,
     renderHandHTML,
+    renderSqueezeCardFaceHTML,
   };
 })(window);

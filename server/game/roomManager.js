@@ -828,7 +828,7 @@ class Room {
       this.lastCompareSpecial235 = Boolean(cmp.special235Win);
       this.broadcastState();
       const remaining = this.getActiveSeats();
-      const pauseMs = remaining.length <= 1 ? 1500 : 1800;
+      const pauseMs = remaining.length <= 1 ? 1850 : 1950;
       this._phaseTimer = setTimeout(() => {
         this._phaseTimer = null;
         if (this.phase === 'playing') {
